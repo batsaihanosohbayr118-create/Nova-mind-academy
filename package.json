@@ -1,0 +1,19 @@
+{
+  "name": "school-management-system",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "web",
+    "mobile"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "start": "npm run start -w web",
+    "lint": "npm run lint -w web",
+    "test": "npm run test -w web",
+    "test:watch": "npm run test:watch -w web",
+    "db:up": "npm run db:up -w web",
+    "db:down": "npm run db:down -w web"
+  }
+}
