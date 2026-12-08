@@ -25,7 +25,7 @@ After login each user is redirected to their own dashboard:
 | Student | `/student/dashboard`   |
 | Parent  | `/parent/dashboard`    |
 
-There is **no public registration** — accounts are created by an administrator
+Accounts can be registered through the app, and administrators can manage users
 from **`/admin/users`** (Create / Edit / Delete / Reset password / Search / Filter).
 
 Route protection: a signed-in user may only open the dashboard matching their
@@ -44,49 +44,21 @@ and applying security headers.
 - Responsive glassmorphism UI with dark/light mode
 - Production PostgreSQL APIs for school resources
 
-## Demo mode (no Supabase)
+## Authentication
 
-If `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` are not set, the
-app runs a fully client-side demo with four seeded accounts:
+Web authentication is handled by the app's server-side API and PostgreSQL; it
+does not switch to a client-side demo when Supabase variables are missing.
+Set `DATABASE_URL` before running the app. User accounts and role data are
+stored in PostgreSQL. The app supports account registration and administrator
+user management; the old four-account demo credentials are not valid login
+instructions.
 
-| Role    | Username | Password     |
-| ------- | -------- | ------------ |
-| Admin   | admin    | `Admin@123`  |
-| Teacher | teacher  | `Teacher@123`|
-| Student | student  | `Student@123`|
-| Parent  | parent   | `Parent@123` |
+## Supabase Storage (optional)
 
-## Supabase
-
-Add these to `web/.env.local` for Supabase Auth:
-
-```bash
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-NEXT_PUBLIC_SITE_URL=
-# Server-only. Enables admin user provisioning at /admin/users.
-SUPABASE_SERVICE_ROLE_KEY=
-```
-
-Run the SQL in `database/supabase-schema.sql` inside Supabase SQL Editor.
-The normalized target schema lives in `database/schema.sql`.
-
-Each Supabase user must carry `role` in `user_metadata`
-(`admin` | `teacher` | `student` | `parent`) — that is what drives the
-post-login redirect and dashboard access.
-
-For Google login, use the Supabase dashboard values exactly:
-
-- `NEXT_PUBLIC_SUPABASE_URL`: Project Settings -> API -> Project URL, for example `https://your-project-ref.supabase.co`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Project Settings -> API -> publishable or anon public key
-- `NEXT_PUBLIC_SITE_URL`: the production Vercel URL, for example `https://school-management-system-silk.vercel.app`
-
-In Supabase Auth -> URL Configuration:
-
-- Site URL: your production Vercel URL
-- Redirect URLs: your production Vercel URL and `http://localhost:3000/**`
-
-In Supabase Auth -> Providers -> Google, enable Google and add the Client ID and Client Secret from Google Cloud. In Google Cloud, the authorized redirect URI must be the Supabase callback URL shown on that Google provider page.
+Supabase is used for private lesson-file storage, not web authentication. To
+enable it, configure `SUPABASE_URL` and the server-only
+`SUPABASE_SERVICE_ROLE_KEY`. Keep the service role key out of client code and
+public repositories.
 
 ## Android Firebase config
 
@@ -127,4 +99,7 @@ Production resource APIs:
 
 ## Deploy
 
-For Vercel, keep Root Directory empty or use `.`. Add `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` in project environment variables, then redeploy after changing them.
+For Vercel, keep Root Directory empty or use `.`. Add `DATABASE_URL` in the
+project environment variables. If Supabase lesson-file storage is enabled, also
+add `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Redeploy after changing
+environment variables.
